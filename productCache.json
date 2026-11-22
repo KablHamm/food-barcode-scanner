@@ -51,9 +51,10 @@
     "image": "https://images.openfoodfacts.org/images/products/500/012/930/2677/front_en.35.200.jpg"
   },
   "5057753416294": {
-    "name": "Apple juice from concentrate",
+    "name": "Apple juice",
     "brand": "The Grower's Harvest",
-    "image": "https://images.openfoodfacts.org/images/products/505/775/341/6294/front_en.18.200.jpg"
+    "image": "https://images.openfoodfacts.org/images/products/505/775/341/6294/front_en.18.200.jpg",
+    "custom": true
   },
   "5057545619520": {
     "name": "WHOLEMEAL BREAD",
