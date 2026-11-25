@@ -148,5 +148,11 @@
     "brand": "T. E. Stockwell",
     "image": "https://images.openfoodfacts.org/images/products/505/754/598/6745/front_en.9.200.jpg",
     "custom": false
+  },
+  "5063250533792": {
+    "name": "Shower Gel",
+    "brand": "",
+    "image": "",
+    "custom": true
   }
 }
