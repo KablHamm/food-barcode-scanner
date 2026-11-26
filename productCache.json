@@ -166,5 +166,11 @@
     "brand": "Creamfields",
     "image": "https://images.openfoodfacts.org/images/products/505/754/587/8798/front_en.28.200.jpg",
     "custom": true
+  },
+  "5057753917920": {
+    "name": "Tomato Ketchup",
+    "brand": "Tesco",
+    "image": "https://images.openfoodfacts.org/images/products/505/775/391/7920/front_en.34.200.jpg",
+    "custom": false
   }
 }
