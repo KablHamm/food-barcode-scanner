@@ -154,5 +154,11 @@
     "brand": "",
     "image": "",
     "custom": true
+  },
+  "5059697256264": {
+    "name": "Chocolate Flavoured Milk",
+    "brand": "Tesco",
+    "image": "https://images.openfoodfacts.org/images/products/505/969/725/6264/front_en.21.200.jpg",
+    "custom": false
   }
 }
