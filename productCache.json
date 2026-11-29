@@ -192,10 +192,10 @@
     "custom": true
   },
   "4088600293608": {
-    "name": "Pizza Subs",
+    "name": "Cheese and tomato Subs",
     "brand": "Carlos Aldi",
     "image": "https://images.openfoodfacts.org/images/products/408/860/029/3608/front_en.13.200.jpg",
-    "custom": false
+    "custom": true
   },
   "6082401193615": {
     "name": "Pepperoni subs",
@@ -225,6 +225,18 @@
     "name": "Waffle fries",
     "brand": "Four seasons",
     "image": "https://images.openfoodfacts.org/images/products/408/860/049/9178/front_en.3.200.jpg",
+    "custom": false
+  },
+  "4061464514027": {
+    "name": "French Fries",
+    "brand": "Four Seasons",
+    "image": "",
+    "custom": false
+  },
+  "4061461419219": {
+    "name": "Mini Hash Brown Bites",
+    "brand": "Four Seasons",
+    "image": "",
     "custom": false
   }
 }
