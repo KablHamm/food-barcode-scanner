@@ -184,5 +184,23 @@
     "brand": "Carlos",
     "image": "https://images.openfoodfacts.org/images/products/408/860/019/8156/front_en.11.200.jpg",
     "custom": false
+  },
+  "028600293608": {
+    "name": "Cheese & tomato subs",
+    "brand": "",
+    "image": "",
+    "custom": true
+  },
+  "4088600293608": {
+    "name": "Pizza Subs",
+    "brand": "Carlos Aldi",
+    "image": "https://images.openfoodfacts.org/images/products/408/860/029/3608/front_en.13.200.jpg",
+    "custom": false
+  },
+  "6082401193615": {
+    "name": "Pepperoni subs",
+    "brand": "",
+    "image": "",
+    "custom": true
   }
 }
