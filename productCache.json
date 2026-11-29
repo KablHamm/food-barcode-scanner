@@ -202,5 +202,29 @@
     "brand": "",
     "image": "",
     "custom": true
+  },
+  "4088600293615": {
+    "name": "Peperoni subs",
+    "brand": "Carlos",
+    "image": "https://images.openfoodfacts.org/images/products/408/860/029/3615/front_en.3.200.jpg",
+    "custom": true
+  },
+  "4088600244556": {
+    "name": "Chicken Kievs - Garlic & Herb",
+    "brand": "Roosters",
+    "image": "https://images.openfoodfacts.org/images/products/408/860/024/4556/front_en.19.200.jpg",
+    "custom": false
+  },
+  "4088600483481": {
+    "name": "Large Chicken & Vegetable Spring Rolls",
+    "brand": "Aldi",
+    "image": "https://images.openfoodfacts.org/images/products/408/860/048/3481/front_en.19.200.jpg",
+    "custom": true
+  },
+  "4088600499178": {
+    "name": "Waffle fries",
+    "brand": "Four seasons",
+    "image": "https://images.openfoodfacts.org/images/products/408/860/049/9178/front_en.3.200.jpg",
+    "custom": false
   }
 }
