@@ -548,7 +548,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 /* ---------- State ---------- */
-const VERSION = '1.6.38';
+const VERSION = '1.6.39';
 const S = {
   haUrl: localStorage.getItem('haUrl') || '',
   haToken: localStorage.getItem('haToken') || '',
@@ -1019,8 +1019,84 @@ function stripBrandPrefix(name, brand) {
   return stripped;
 }
 
+/* Pack sizes and counts are not part of the item name: "White Bread 800g",
+   "Cola 4 x 330ml", "Eggs (6)", "Crisps 6 pack" -> "White Bread", "Cola", "Eggs", "Crisps". */
+const SIZE_UNIT = '(?:g|gr|grams?|kg|mg|ml|cl|l|ltr|litres?|liters?|oz|fl\\.?\\s?oz|lbs?|pt|pints?)';
+const SIZE_MEASURE_RE = new RegExp('\\b\\d+(?:[.,]\\d+)?\\s?' + SIZE_UNIT + '\\b\\.?', 'gi');
+const SIZE_MULTI_RE = new RegExp('\\b\\d+\\s?[x×]\\s?\\d+(?:[.,]\\d+)?(?:\\s?' + SIZE_UNIT + ')?\\b', 'gi');
+const SIZE_TRAILING_TOKEN_RE = /^(?:\d+(?:[.,]\d+)?|x|x?\d+x?|\d+pk|pk|pack|packs|multipack|pcs|each|ea)$/i;
+
+function stripSizeTokens(name) {
+  const original = String(name || '').trim();
+  if (!original) return original;
+  let s = original
+    .replace(/\(([^)]*\d[^)]*)\)/g, ' ')                     // "(800g)", "(6)"
+    .replace(SIZE_MULTI_RE, ' ')                              // "4 x 330ml", "6x25g"
+    .replace(SIZE_MEASURE_RE, ' ')                            // "800g", "1.5 L", "2 pints"
+    .replace(/\s+/g, ' ')
+    .trim();
+  // Trailing counts: "Eggs 12", "Crisps 6 pack", "Yogurts x4"
+  const words = s.split(' ');
+  while (words.length > 1 && SIZE_TRAILING_TOKEN_RE.test(words[words.length - 1].replace(/[^a-z0-9.,×]/gi, ''))) words.pop();
+  s = words.join(' ').replace(/[\s,;:\-–—]+$/, '').trim();
+  return s || original;
+}
+
 function cleanProductName(name, brand) {
-  return stripBrandPrefix(stripStorePrefix(name), brand);
+  return stripBrandPrefix(stripStorePrefix(stripSizeTokens(name)), brand);
+}
+
+/* ---------- Canonical names ----------
+   If a looked-up name ends with a name you already use, save it as that name:
+   "Hovis Soft White Bread" -> "White Bread" when "White Bread" is a saved name or list item.
+   Words like "Medium Sliced" / "Loaf" after the known name are allowed too.
+   The known name must end the product name, so "White Bread Rolls" stays separate. */
+const TRAILING_FILLER_WORDS = new Set([
+  'loaf', 'loaves', 'sliced', 'slice', 'slices', 'unsliced', 'medium', 'thick', 'thin',
+  'pack', 'packs', 'multipack', 'bottle', 'bottles', 'can', 'cans', 'tin', 'tins',
+  'jar', 'jars', 'bag', 'bags', 'box', 'carton', 'tub', 'pot', 'pouch', 'each',
+  'pieces', 'piece', 'pcs', 'portions', 'size', 'family', 'large', 'small', 'big'
+]);
+
+function canonicalCandidates() {
+  const out = new Map(); // lowercased name -> { name, custom }
+  const add = (name, custom) => {
+    const n = String(name || '').replace(/\s+x\d+$/i, '').trim();
+    if (!n || /^Unknown product/i.test(n) || isGenericOnlyName(n)) return;
+    const k = n.toLowerCase();
+    const prev = out.get(k);
+    if (!prev || (custom && !prev.custom)) out.set(k, { name: n, custom: !!custom });
+  };
+  const cache = getProductCache();
+  Object.keys(cache).forEach(bc => { const e = cache[bc] || {}; add(e.name, e.custom); });
+  const active = getActiveItems();
+  Object.keys(active).forEach(k => add((active[k] || {}).itemName, false));
+  return Array.from(out.values());
+}
+
+function canonicalProductName(name) {
+  const cleaned = String(name || '').trim();
+  if (!cleaned || /^Unknown product/i.test(cleaned)) return cleaned;
+  let core = nameWords(cleaned).tokens.map(t => t.c);
+  while (core.length > 1 && TRAILING_FILLER_WORDS.has(core[core.length - 1])) core.pop();
+  if (!core.length) return cleaned;
+
+  // Shortest matching known name wins, so every variant collapses to the same item.
+  let best = null, bestLen = Infinity;
+  for (const cand of canonicalCandidates()) {
+    const kt = nameWords(cand.name).tokens.map(t => t.c);
+    if (!kt.length || kt.length > core.length) continue;
+    // A one-word name ("Bread") only absorbs other names if you typed it yourself
+    if (kt.length === 1 && core.length > 1 && !cand.custom) continue;
+    const off = core.length - kt.length;
+    let ok = true;
+    for (let i = 0; i < kt.length; i++) if (core[off + i] !== kt[i]) { ok = false; break; }
+    if (!ok) continue;
+    if (kt.length < bestLen || (kt.length === bestLen && cand.custom && !best.custom)) {
+      best = cand; bestLen = kt.length;
+    }
+  }
+  return best ? best.name : cleaned;
 }
 
 /* A product_name like "63% fat spread with buttermilk" is a description, not a name.
@@ -1068,7 +1144,7 @@ async function lookupProduct(barcode) {
     let name = cached.name;
     // Strip shop/brand prefixes from older auto-named entries, but never touch names the user typed
     if (!cached.custom) {
-      const cleaned = cleanProductName(name, cached.brand);
+      const cleaned = canonicalProductName(cleanProductName(name, cached.brand));
       if (cleaned && cleaned !== name) {
         name = cleaned;
         setCachedProduct(barcode, { ...cached, name });
@@ -1089,7 +1165,7 @@ async function lookupProduct(barcode) {
         if (picked.name) {
           const res = {
             barcode,
-            name: picked.name,
+            name: canonicalProductName(picked.name),
             brand: picked.brand,
             image: p.image_small_url || p.image_front_small_url || p.image_url || p.image_thumb_url || ''
           };
@@ -1107,7 +1183,7 @@ async function lookupProduct(barcode) {
       const it = data.items[0];
       const res = {
         barcode,
-        name: cleanProductName((it.title || '').trim(), it.brand) || `Unknown product (${barcode})`,
+        name: canonicalProductName(cleanProductName((it.title || '').trim(), it.brand)) || `Unknown product (${barcode})`,
         brand: (it.brand || '').trim(),
         image: (it.images && it.images[0]) || ''
       };
