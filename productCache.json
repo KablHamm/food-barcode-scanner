@@ -172,5 +172,11 @@
     "brand": "Tesco",
     "image": "https://images.openfoodfacts.org/images/products/505/775/391/7920/front_en.34.200.jpg",
     "custom": false
+  },
+  "5059697263149": {
+    "name": "Mature Cheddar",
+    "brand": "Tesco",
+    "image": "https://images.openfoodfacts.org/images/products/505/969/726/3149/front_en.3.200.jpg",
+    "custom": false
   }
 }
