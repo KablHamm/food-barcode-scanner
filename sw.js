@@ -1,4 +1,4 @@
-const CACHE = 'foodscan-v50';
+const CACHE = 'foodscan-v51';
 const ASSETS = [
   './',
   './index.html',
