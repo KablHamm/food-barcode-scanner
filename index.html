@@ -515,7 +515,7 @@
       <span>Include GitHub token</span>
       <div class="switch" id="qrIncludeGh"></div>
     </div>
-    <p class="small">Scan this with another phone's camera. The app opens with your HA URL, token, both lists, names, country and all toggles already filled in — then choose <strong>Add to Home Screen</strong>.</p>
+    <p class="small">Scan this with another phone's camera. The app opens with your HA URL, token, both lists, names, country, camera and all toggles already filled in — then choose <strong>Add to Home Screen</strong>.</p>
     <div class="qr-warn">⚠️ Anyone who scans this gets full access to your Home Assistant token. Keep it private.</div>
     <div class="panel-actions">
       <button class="btn secondary" id="btnCopyLink">Copy link</button>
@@ -548,7 +548,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 /* ---------- State ---------- */
-const VERSION = '1.6.36';
+const VERSION = '1.6.37';
 const S = {
   haUrl: localStorage.getItem('haUrl') || '',
   haToken: localStorage.getItem('haToken') || '',
@@ -1809,7 +1809,7 @@ function compactSetup(src, includeGhToken) {
     e1: src.haEntity, e2: src.haEntity2,
     n1: src.listName1, n2: src.listName2,
     lt: src.listType, a: src.activeList,
-    c: src.offCountry,
+    c: src.offCountry, cf: src.cameraFacing,
     q: !!src.qtyInName, vb: !!src.vibrate, b: !!src.beep,
     m: src.mode || 'add', gr: src.ghRepo
   };
@@ -1837,6 +1837,7 @@ function normalizeSetup(raw) {
   set('listType', val('lt', 'listType', 'list_type'));
   set('activeList', val('a', 'activeList'));
   set('offCountry', val('c', 'offCountry'));
+  set('cameraFacing', val('cf', 'cameraFacing', 'camera'));
   set('qtyInName', val('q', 'qtyInName'));
   set('vibrate', val('vb', 'vibrate'));
   set('beep', val('b', 'beep'));
@@ -1854,6 +1855,11 @@ function applySetup(raw) {
     if (typeof o[k] === 'string') o[k] = o[k].trim();
   });
   if (!o.haEntity) delete o.haEntity;
+  if (o.cameraFacing !== undefined) {
+    const cf = String(o.cameraFacing).toLowerCase();
+    if (cf === 'front' || cf === 'back' || cf === 'auto') o.cameraFacing = cf;
+    else delete o.cameraFacing;
+  }
   Object.assign(S, o);
   if (S.activeList === '2' && !S.haEntity2) S.activeList = '1';
   Object.keys(o).forEach(k => localStorage.setItem(k, S[k]));
@@ -1950,11 +1956,16 @@ function applySetupText(text) {
   // 1) Full setup link or JSON (same format as the setup QR)
   const setup = parseSetupLink(raw);
   if (setup) {
+    const prevCamera = S.cameraFacing;
     if (!applySetup(setup)) return { ok: false, error: 'Could not read that setup link' };
     loadSettingsUI();
     updateModeUI();
     updateListUI();
     updateStatusFromSettings();
+    // Imported link chose a different camera -> restart the video stream
+    if (prevCamera !== S.cameraFacing) {
+      (async () => { await stopScanner(); await startScanner(); })();
+    }
     return { ok: true, imported: true };
   }
   if (/setup=/.test(raw)) return { ok: false, error: 'That setup link looks incomplete' };
@@ -2042,6 +2053,7 @@ async function startQrScan() {
 async function stopQrScan() {
   qrSession++;
   qrScanning = false;
+  $('qrOverlay').classList.remove('show');
   // If a start is still in flight, let it settle so we don't fight over the camera
   for (let i = 0; i < 50 && qrStarting; i++) await sleep(100);
   if (qrScanner) {
@@ -2049,21 +2061,6 @@ async function stopQrScan() {
     try { qrScanner.clear(); } catch(e){}
     qrScanner = null;
   }
-  $('qrOverlay').classList.remove('show');
-  // Let the QR stream release before the main scanner reopens the camera
-  await sleep(350);
-  await startScanner();
-}
-
-async function stopQrScan() {
-  qrScanning = false;
-  qrStarting = false;
-  if (qrScanner) {
-    try { await qrScanner.stop(); } catch(e){}
-    try { qrScanner.clear(); } catch(e){}
-    qrScanner = null;
-  }
-  $('qrOverlay').classList.remove('show');
   // Let the QR stream release before the main scanner reopens the camera
   await sleep(350);
   await startScanner();
@@ -2079,6 +2076,7 @@ function readSettingsForm() {
     listName1: $('listName1').value.trim(),
     listName2: $('listName2').value.trim(),
     offCountry: $('offCountry').value,
+    cameraFacing: $('cameraFacing').value,
     ghToken: $('ghToken').value.trim(),
     ghRepo: $('ghRepo').value.trim(),
     qtyInName: $('qtyInName').classList.contains('on'),
