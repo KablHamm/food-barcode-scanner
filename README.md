@@ -103,6 +103,12 @@ Open the app → ⚙️ Settings:
 
 Manual entry (⌨️) lets you type a barcode if the camera can't read it.
 
+Saved names (🏷️ in the header) lists every barcode whose name the app has
+remembered. Edit a name to correct a mistake, or use 🗑 to forget a barcode so
+its name is looked up again next time. Edited names are marked as custom and
+are never overwritten by automatic shop/brand cleanup. With GitHub sync
+configured, saved changes are pushed to `productCache.json`.
+
 ## Notes & troubleshooting
 - Barcodes must be in Open Food Facts to get a real product name; unknown codes
   are added as `Unknown product (<barcode>)` so you can still track them.
