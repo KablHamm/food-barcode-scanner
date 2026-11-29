@@ -39,6 +39,12 @@
     display:flex; align-items:center; justify-content:center;
   }
   button.icon-btn:active { transform:scale(.96); }
+  @media (max-width: 420px) {
+    header { padding-left:10px; padding-right:10px; }
+    header h1 { font-size:15px; }
+    header .actions { gap:5px; }
+    button.icon-btn { width:36px; height:36px; font-size:16px; }
+  }
 
   main { flex:1; position:relative; overflow:hidden; display:flex; flex-direction:column; }
 
@@ -197,6 +203,17 @@
   .history-item .hname .title { font-size:14px; }
   .history-item .hname .sub { font-size:12px; color:var(--muted); }
   .history-item .hqty { background:var(--panel2); padding:2px 8px; border-radius:6px; font-size:12px; }
+  .name-item { display:flex; align-items:flex-start; gap:8px; padding:10px 0; border-bottom:1px solid var(--border); }
+  .name-item.removed { opacity:.45; }
+  .name-item.removed input { text-decoration:line-through; }
+  .name-item .ni-main { flex:1; min-width:0; }
+  .name-item input {
+    width:100%; padding:10px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel2); color:var(--text); font-size:15px;
+  }
+  .name-item .ni-sub { font-size:11px; color:var(--muted); margin-top:4px; word-break:break-all; }
+  .name-item .ni-del { flex:0 0 auto; padding:9px 12px; font-size:16px; }
+  .names-count { font-size:12px; color:var(--muted); margin:6px 0 10px; }
   .empty { color:var(--muted); text-align:center; padding:24px; font-size:14px; }
 
   .toast {
@@ -231,6 +248,7 @@
   <div class="actions">
     <button class="icon-btn" id="btnManual" title="Manual entry">⌨️</button>
     <button class="icon-btn" id="btnHistory" title="History">📋</button>
+    <button class="icon-btn" id="btnNames" title="Saved names">🏷️</button>
     <button class="icon-btn" id="btnSettings" title="Settings">⚙️</button>
   </div>
 </header>
@@ -427,6 +445,26 @@
   </div>
 </div>
 
+<!-- Saved product names panel -->
+<div class="panel-overlay" id="namesOverlay">
+  <div class="panel">
+    <div class="panel-head">
+      <button class="back-btn" id="btnBackNames" aria-label="Back to scanner" title="Back to scanner">←</button>
+      <h2>Saved names</h2>
+    </div>
+    <div class="field">
+      <input id="namesSearch" placeholder="Search name or barcode" autocomplete="off" spellcheck="false" />
+      <div class="names-count" id="namesCount"></div>
+    </div>
+    <div id="namesList"></div>
+    <p class="small" style="margin-top:12px">Edit a name to fix a mistake, or 🗑 to forget a barcode so its name is looked up again. Edited names are never replaced by automatic cleanup. If GitHub sync is set up, changes are pushed to your repo.</p>
+    <div class="panel-actions">
+      <button class="btn secondary" id="btnCloseNames">Close</button>
+      <button class="btn primary" id="btnSaveNames">Save changes</button>
+    </div>
+  </div>
+</div>
+
 <!-- Manual entry panel -->
 <div class="panel-overlay" id="manualOverlay">
   <div class="panel">
@@ -500,7 +538,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 /* ---------- State ---------- */
-const VERSION = '1.6.34';
+const VERSION = '1.6.35';
 const S = {
   haUrl: localStorage.getItem('haUrl') || '',
   haToken: localStorage.getItem('haToken') || '',
@@ -1487,6 +1525,125 @@ $('btnClearHistory').addEventListener('click', () => {
   toast('Cleared', 'ok');
 });
 $('btnCloseHistory').addEventListener('click', () => $('historyOverlay').classList.remove('show'));
+
+/* ---------- Saved product names ---------- */
+function renderSavedNames() {
+  const cache = getProductCache();
+  const el = $('namesList');
+  el.innerHTML = '';
+  const codes = Object.keys(cache).sort((a, b) =>
+    String(cache[a].name || '').localeCompare(String(cache[b].name || '')));
+  if (!codes.length) {
+    el.innerHTML = '<div class="empty">No saved names yet. Scan a product to add one.</div>';
+    $('namesCount').textContent = '0 saved names';
+    return;
+  }
+  codes.forEach(bc => {
+    const entry = cache[bc] || {};
+    const row = document.createElement('div');
+    row.className = 'name-item';
+    row.dataset.bc = bc;
+
+    const main = document.createElement('div');
+    main.className = 'ni-main';
+    const input = document.createElement('input');
+    input.className = 'ni-name';
+    input.value = String(entry.name || '');
+    input.placeholder = 'Product name';
+    input.setAttribute('aria-label', 'Product name for barcode ' + bc);
+    const sub = document.createElement('div');
+    sub.className = 'ni-sub';
+    sub.textContent = bc + (entry.brand ? ' · ' + entry.brand : '') + (entry.custom ? ' · edited' : '');
+    main.appendChild(input);
+    main.appendChild(sub);
+
+    const del = document.createElement('button');
+    del.className = 'btn secondary ni-del';
+    del.type = 'button';
+    del.textContent = '🗑';
+    del.title = 'Forget this barcode';
+    del.addEventListener('click', () => {
+      row.classList.toggle('removed');
+      input.disabled = row.classList.contains('removed');
+    });
+    row.appendChild(main);
+    row.appendChild(del);
+    el.appendChild(row);
+  });
+  $('namesSearch').value = '';
+  filterSavedNames();
+}
+
+function filterSavedNames() {
+  const f = ($('namesSearch').value || '').trim().toLowerCase();
+  let visible = 0, total = 0;
+  document.querySelectorAll('#namesList .name-item').forEach(row => {
+    total++;
+    const text = (row.querySelector('.ni-name').value || '') + ' ' + row.dataset.bc;
+    const show = !f || text.toLowerCase().includes(f);
+    row.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  $('namesCount').textContent = visible === total
+    ? total + ' saved name' + (total === 1 ? '' : 's')
+    : visible + ' of ' + total;
+}
+
+function savedNamesDirty() {
+  const cache = getProductCache();
+  let dirty = false;
+  document.querySelectorAll('#namesList .name-item').forEach(row => {
+    const bc = row.dataset.bc;
+    if (row.classList.contains('removed')) {
+      if (cache[bc]) dirty = true;
+      return;
+    }
+    const input = row.querySelector('.ni-name');
+    if ((input.value || '').trim() !== String((cache[bc] || {}).name || '')) dirty = true;
+  });
+  return dirty;
+}
+
+function saveSavedNames() {
+  const cache = getProductCache();
+  let changed = 0;
+  document.querySelectorAll('#namesList .name-item').forEach(row => {
+    const bc = row.dataset.bc;
+    if (row.classList.contains('removed')) {
+      if (cache[bc]) { delete cache[bc]; changed++; }
+      return;
+    }
+    const input = row.querySelector('.ni-name');
+    const newName = (input.value || '').trim();
+    const oldName = String((cache[bc] || {}).name || '');
+    if (!newName) { input.value = oldName; return; }
+    if (newName !== oldName) {
+      cache[bc] = { ...(cache[bc] || {}), name: newName, custom: true };
+      changed++;
+    }
+  });
+  saveProductCache(cache);
+  if (changed && ghConfigured()) queuePushProductCache();
+  toast(changed ? 'Saved ' + changed + ' change' + (changed === 1 ? '' : 's') : 'No changes', 'ok');
+  $('namesOverlay').classList.remove('show');
+}
+
+function closeSavedNames(force) {
+  if (!force && savedNamesDirty() && !confirm('Discard unsaved name changes?')) return;
+  $('namesOverlay').classList.remove('show');
+}
+
+$('btnNames').addEventListener('click', () => {
+  renderSavedNames();
+  $('namesOverlay').classList.add('show');
+});
+$('namesOverlay').addEventListener('click', e => {
+  if (e.target === $('namesOverlay')) closeSavedNames(false);
+});
+$('namesSearch').addEventListener('input', filterSavedNames);
+$('btnBackNames').addEventListener('click', () => closeSavedNames(false));
+$('btnCloseNames').addEventListener('click', () => closeSavedNames(false));
+$('btnSaveNames').addEventListener('click', saveSavedNames);
 
 /* ---------- Manual entry ---------- */
 $('btnManual').addEventListener('click', () => {
