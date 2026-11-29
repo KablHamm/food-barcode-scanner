@@ -178,5 +178,11 @@
     "brand": "Tesco",
     "image": "https://images.openfoodfacts.org/images/products/505/969/726/3149/front_en.3.200.jpg",
     "custom": false
+  },
+  "4088600198156": {
+    "name": "Garlic & Cheese Pizza Bread",
+    "brand": "Carlos",
+    "image": "https://images.openfoodfacts.org/images/products/408/860/019/8156/front_en.11.200.jpg",
+    "custom": false
   }
 }
