@@ -46,9 +46,10 @@
     "custom": false
   },
   "5000129302677": {
-    "name": "Tomato ketchup",
+    "name": "Tomato Ketchup",
     "brand": "co op",
-    "image": "https://images.openfoodfacts.org/images/products/500/012/930/2677/front_en.35.200.jpg"
+    "image": "https://images.openfoodfacts.org/images/products/500/012/930/2677/front_en.35.200.jpg",
+    "custom": true
   },
   "5057753416294": {
     "name": "Apple juice",
@@ -57,9 +58,10 @@
     "custom": true
   },
   "5057545619520": {
-    "name": "WHOLEMEAL BREAD",
+    "name": "Wholemeal Bread",
     "brand": "TESCO",
-    "image": "https://images.openfoodfacts.org/images/products/505/754/561/9520/front_en.29.200.jpg"
+    "image": "https://images.openfoodfacts.org/images/products/505/754/561/9520/front_en.29.200.jpg",
+    "custom": true
   },
   "5057545579008": {
     "name": "White Bread",
@@ -90,7 +92,7 @@
     "custom": true
   },
   "018444217977": {
-    "name": "WHITE BREAD",
+    "name": "White Bread",
     "brand": "",
     "image": "",
     "custom": true
@@ -192,7 +194,7 @@
     "custom": true
   },
   "4088600293608": {
-    "name": "Cheese and tomato Subs",
+    "name": "Cheese & tomato subs",
     "brand": "Carlos Aldi",
     "image": "https://images.openfoodfacts.org/images/products/408/860/029/3608/front_en.13.200.jpg",
     "custom": true
@@ -204,16 +206,16 @@
     "custom": true
   },
   "4088600293615": {
-    "name": "Peperoni subs",
+    "name": "Pepperoni subs",
     "brand": "Carlos",
     "image": "https://images.openfoodfacts.org/images/products/408/860/029/3615/front_en.3.200.jpg",
     "custom": true
   },
   "4088600244556": {
-    "name": "Chicken Kievs - Garlic & Herb",
+    "name": "Chicken Kievs",
     "brand": "Roosters",
     "image": "https://images.openfoodfacts.org/images/products/408/860/024/4556/front_en.19.200.jpg",
-    "custom": false
+    "custom": true
   },
   "4088600483481": {
     "name": "Large Chicken & Vegetable Spring Rolls",
