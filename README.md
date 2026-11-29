@@ -109,6 +109,19 @@ its name is looked up again next time. Edited names are marked as custom and
 are never overwritten by automatic shop/brand cleanup. With GitHub sync
 configured, saved changes are pushed to `productCache.json`.
 
+Scanned names are tidied automatically:
+- Pack sizes and counts are removed (`White Bread 800g` → `White Bread`,
+  `Cola 4 x 330ml` → `Cola`, `Eggs 12` → `Eggs`).
+- If a looked-up name **ends with** a name you already have (a saved name or a
+  list item), it is saved as that name. With `White Bread` saved,
+  `Hovis Soft White Bread` and `Toastie White Bread Medium Sliced Loaf` both
+  become `White Bread`. The shortest matching name wins.
+- `White Bread Rolls` stays separate, because it doesn't end with `White Bread`.
+- A one-word name such as `Milk` or `Bread` only absorbs other names if you
+  typed or edited it yourself. That stops `Milk` swallowing every milk product
+  by accident.
+- Names you typed or edited are never changed.
+
 When you edit a product name (in the scan result card or in Saved names), the
 app suggests similar names you already use so you can tap one instead of
 creating a near-duplicate list item.
