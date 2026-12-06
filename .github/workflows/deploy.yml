@@ -3,6 +3,11 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main, master]
+    # The app's GitHub sync rewrites productCache.json on every add/edit. The app
+    # reads that file through the GitHub API, not from Pages, so it never needs a
+    # redeploy — and a burst of syncs used to start overlapping deploys that failed.
+    paths-ignore:
+      - productCache.json
   workflow_dispatch:
 
 permissions:
@@ -10,9 +15,12 @@ permissions:
   pages: write
   id-token: write
 
+# Queue deploys instead of cancelling one that is already running: cancelling a
+# Pages deployment part-way through is what made runs fail with
+# "Deployment failed, try again later".
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
