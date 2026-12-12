@@ -1,4 +1,10 @@
 {
+  "20401801": {
+    "name": "Garlic Baguettes",
+    "brand": "Alfredo",
+    "image": "https://images.openfoodfacts.org/images/products/000/002/040/1801/front_en.3.200.jpg",
+    "custom": false
+  },
   "5031021751195": {
     "name": "Paracetamol",
     "brand": "",
@@ -288,5 +294,23 @@
     "brand": "",
     "image": "https://images.openfoodfacts.org/images/products/433/561/931/5846/front_en.3.200.jpg",
     "custom": false
+  },
+  "4335619315822": {
+    "name": "Steak bakes",
+    "brand": "Steak Bake",
+    "image": "",
+    "custom": true
+  },
+  "4056489647706": {
+    "name": "Sausage Roll",
+    "brand": "Lidl",
+    "image": "https://images.openfoodfacts.org/images/products/405/648/964/7706/front_en.6.200.jpg",
+    "custom": false
+  },
+  "4335619492509": {
+    "name": "Goose",
+    "brand": "",
+    "image": "",
+    "custom": true
   }
 }
