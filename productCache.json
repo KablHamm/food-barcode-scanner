@@ -252,5 +252,11 @@
     "brand": "Tesco",
     "image": "",
     "custom": false
+  },
+  "4335619141162": {
+    "name": "Southern Fried Chicken Goujons",
+    "brand": "Braemoor Red Hen",
+    "image": "https://images.openfoodfacts.org/images/products/433/561/914/1162/front_en.8.200.jpg",
+    "custom": false
   }
 }
