@@ -270,5 +270,23 @@
     "brand": "Trattoria Alfredo",
     "image": "https://images.openfoodfacts.org/images/products/405/648/980/3133/front_en.11.200.jpg",
     "custom": true
+  },
+  "4335619514676": {
+    "name": "Sausage and bean bakes",
+    "brand": "",
+    "image": "",
+    "custom": true
+  },
+  "4335619315839": {
+    "name": "Chicken bakes",
+    "brand": "Chef Select",
+    "image": "",
+    "custom": true
+  },
+  "4335619315846": {
+    "name": "Cheese and onion bake",
+    "brand": "",
+    "image": "https://images.openfoodfacts.org/images/products/433/561/931/5846/front_en.3.200.jpg",
+    "custom": false
   }
 }
