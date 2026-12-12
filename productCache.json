@@ -258,5 +258,17 @@
     "brand": "Braemoor Red Hen",
     "image": "https://images.openfoodfacts.org/images/products/433/561/914/1162/front_en.8.200.jpg",
     "custom": false
+  },
+  "4335619408104": {
+    "name": "Chicken goujons",
+    "brand": "",
+    "image": "",
+    "custom": true
+  },
+  "4056489803133": {
+    "name": "Pizza Subs",
+    "brand": "Trattoria Alfredo",
+    "image": "https://images.openfoodfacts.org/images/products/405/648/980/3133/front_en.11.200.jpg",
+    "custom": true
   }
 }
