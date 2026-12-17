@@ -312,5 +312,17 @@
     "brand": "",
     "image": "",
     "custom": true
+  },
+  "4056489662372": {
+    "name": "Chicken Breast Fillets",
+    "brand": "Simply...",
+    "image": "",
+    "custom": false
+  },
+  "T60020868803": {
+    "name": "Toothpaste",
+    "brand": "",
+    "image": "",
+    "custom": true
   }
 }
