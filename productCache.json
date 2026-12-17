@@ -324,5 +324,11 @@
     "brand": "",
     "image": "",
     "custom": true
+  },
+  "5011842112030": {
+    "name": "Omega-3 & Multivitamins Citrus Flavour",
+    "brand": "Bassetts",
+    "image": "https://images.openfoodfacts.org/images/products/501/184/211/2030/front_en.29.200.jpg",
+    "custom": false
   }
 }
