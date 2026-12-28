@@ -348,5 +348,17 @@
     "brand": "Warburtons",
     "image": "https://images.openfoodfacts.org/images/products/501/004/400/0565/front_en.34.200.jpg",
     "custom": true
+  },
+  "60551037425747?G!": {
+    "name": "Chicken breast",
+    "brand": "",
+    "image": "",
+    "custom": true
+  },
+  "60980006394200359031066730": {
+    "name": "Chicken breast",
+    "brand": "",
+    "image": "",
+    "custom": true
   }
 }
